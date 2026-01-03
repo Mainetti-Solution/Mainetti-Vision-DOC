@@ -1,0 +1,631 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mainetti Vision: DOC</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon.png" type="image/png">
+  <meta name="theme-color" content="#0b0c10">
+
+  <style>
+    :root { --bg:#0b0c10; --card:#111318; --muted:#9aa4b2; --txt:#e8edf2; --acc:#3498db; --bad:#ff4f4f; --ok:#3ddc97; }
+    
+    *{ box-sizing:border-box; }
+    body{ margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; background:linear-gradient(180deg,#0b0c10,#0a0b0f); color:var(--txt); padding-bottom:50px; }
+    
+    /* HERO HEADER */
+    header.hero{ padding: 44px 16px 28px; border-bottom: 1px solid #1b1f2a; position: sticky; top: 0; z-index: 10; backdrop-filter: blur(10px); background: rgba(11,12,16,.85); }
+    .hero-inner{ max-width: 1100px; margin: 0 auto; text-align: center; }
+    .hero-title{ font-size: 38px; letter-spacing: 2px; font-weight: 800; text-transform: uppercase; color: #e8edf2; }
+    .hero-line{ width: 520px; max-width: 92%; height: 3px; background: var(--acc); margin: 14px auto 14px; border-radius: 99px; }
+    .hero-sub{ font-size: 18px; letter-spacing: 1px; color: #9aa4b2; }
+    
+    main{ max-width:1100px; margin:0 auto; padding:16px; display:grid; gap:14px; grid-template-columns: 1.15fr .85fr; }
+    @media (max-width: 980px){ main{ grid-template-columns:1fr; } }
+    
+    .card{ background: rgba(17,19,24,.9); border:1px solid #1b1f2a; border-radius:14px; padding:14px; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+    .card h2{ margin:0 0 10px 0; font-size:14px; text-transform:uppercase; letter-spacing:1px; color:var(--acc); }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    @media (max-width: 560px){ .row{ grid-template-columns:1fr; } }
+    
+    label{ display:block; font-size:12px; color:var(--muted); margin-bottom:6px; }
+    input, select, textarea{ width:100%; padding:10px 10px; border-radius:10px; border:1px solid #242a38; background:#0d1017; color:var(--txt); outline:none; }
+    textarea{ min-height: 85px; resize:vertical; font-family:inherit; }
+    
+    /* TIME CALCULATION STYLE */
+    .time-box { background:#0d1017; border:1px solid #242a38; padding:10px; border-radius:10px; margin-top:10px; transition: 0.3s; }
+    .time-display { font-size:14px; font-weight:bold; color:var(--ok); text-align:right; margin-top:5px; }
+    .pause-section { margin-top:10px; padding-top:10px; border-top:1px dashed #242a38; }
+    
+    .pill{ display:flex; gap:10px; align-items:center; padding:10px 12px; border:1px solid #242a38; border-radius:12px; background:#0d1017; transition: background .2s; margin-bottom:8px; }
+    .pill input{ width:auto; transform: scale(1.3); accent-color: var(--acc); }
+    .pill label{ cursor:pointer; font-size:14px; color:var(--txt); margin:0;}
+
+    .sep{ height:1px; background:#1b1f2a; margin:12px 0; }
+    .btns{ display:flex; flex-wrap:wrap; gap:10px; }
+    button{ border:0; border-radius:12px; padding:10px 16px; cursor:pointer; background: #1a2233; color:var(--txt); border:1px solid #26304a; font-weight:600;}
+    button.primary{ background: linear-gradient(180deg,var(--acc),#217dbb); border-color:var(--acc); color:#fff; }
+    button.ok{ background: #14251f; border-color:#1f4b3c; color:#d8fff1; }
+    button.danger{ background: #2a1717; border-color:#512121; color:#ffd7d7; }
+    button:disabled{ opacity:.5; cursor:not-allowed; }
+
+    .sigbox{ display:grid; gap:10px; margin-top:10px; padding:10px; border:1px solid #242a38; border-radius:10px; background:#14161c; }
+    canvas{ width:100%; height:140px; border-radius:12px; border:1px dashed #2a3143; background:#0d1017; touch-action:none;}
+    .hidden{ display:none !important; }
+
+    /* PDF PRINT STYLE */
+    #printWrap{ position: fixed; left: -10000px; top: 0; width: 794px; background: white; color: #333; padding: 40px; font-family: 'Segoe UI', Arial, sans-serif; }
+    #printWrap h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; font-size: 24px; margin-bottom: 5px;}
+    #printWrap .sub-h { font-size:12px; color:#666; margin-bottom:20px; }
+    #printWrap h3 { background: #f0f4f8; padding: 6px 10px; color: #2c3e50; font-size: 14px; border-left: 4px solid #3498db; margin-top: 20px; }
+    
+    #printWrap .p-row { display: flex; margin-bottom: 8px; font-size: 12px; border-bottom: 1px solid #eee; padding-bottom: 4px; }
+    #printWrap .p-label { width: 140px; font-weight: bold; color: #555; }
+    #printWrap .p-val { flex-grow: 1; color: #000; }
+    
+    #printWrap .p-box { border: 1px solid #ddd; background: #fcfcfc; padding: 10px; font-size: 12px; min-height: 60px; white-space: pre-wrap; margin-top:5px; border-radius: 4px;}
+    
+    #printWrap .check-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-top: 5px; }
+    #printWrap .check-item { font-size: 12px; display: flex; align-items: center; gap: 6px; }
+    #printWrap .check-box { width: 12px; height: 12px; border: 1px solid #333; display: flex; align-items: center; justify-content: center; font-size: 10px; }
+    
+    #printWrap .sig-area { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 40px; }
+    #printWrap .sig-block { border: 1px solid #ccc; padding: 10px; height: 120px; position: relative; }
+    #printWrap .sig-block strong { font-size: 12px; display: block; border-bottom: 1px solid #eee; padding-bottom: 5px; margin-bottom: 5px; }
+    #printWrap .sig-img { max-height: 80px; max-width: 100%; display: block; margin: 0 auto; }
+    
+    #printWrap footer { margin-top: 40px; text-align: center; font-size: 10px; color: #999; border-top: 1px solid #eee; padding-top: 10px; }
+
+    #toast{ position:fixed; bottom:20px; left:50%; transform:translateX(-50%); background:#0d1017; border:1px solid var(--acc); padding:10px 20px; border-radius:999px; color:#fff; font-size:14px; opacity:0; transition:.3s; pointer-events:none; z-index:1000;}
+    #toast.show{ opacity:1; }
+    
+    .hist-item{ display:flex; align-items:center; justify-content:space-between; border-bottom:1px solid #222; transition:.2s; background: rgba(255,255,255,0.02); margin-bottom:4px; border-radius:8px;}
+    .hist-item:hover{ background: rgba(52, 152, 219,.05); }
+    .hist-info{ flex-grow:1; padding:12px; cursor:pointer; }
+    .hist-del{ padding:12px 16px; cursor:pointer; font-size:16px; background:transparent; border:none; color:#666; transition:.2s; border-left:1px solid #222; border-radius:0 8px 8px 0;}
+    .hist-del:hover{ color:#ff4f4f; background: rgba(255, 79, 79, 0.15); }
+    
+    .power { text-align:center; font-size:11px; color:var(--muted); margin-top:20px; opacity:0.6; }
+  </style>
+</head>
+
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-title">MAINETTI VISION: DOC</div>
+    <div class="hero-line"></div>
+    <div class="hero-sub">Intervention & Technical Report</div>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="formCard">
+    <h2>1) Dati Cliente</h2>
+    
+    <div style="margin-bottom:10px">
+      <label>ID Missione (Link Checklist)</label>
+      <input id="missionId" placeholder="Es: MS-2026-001 (Facoltativo)" />
+    </div>
+
+    <div class="row">
+      <div><label>Ragione Sociale / Cliente</label><input id="clientName" placeholder="Es: Rossi S.r.l." /></div>
+      <div><label>Data Intervento</label><input id="date" type="date" /></div>
+    </div>
+
+    <div class="time-box">
+        <div class="row">
+            <div><label>Ora Inizio (Arrivo)</label><input type="time" id="startTime" onchange="calcTime()"></div>
+            <div><label>Ora Fine (Partenza)</label><input type="time" id="endTime" onchange="calcTime()"></div>
+        </div>
+        
+        <div style="margin-top:12px; display:flex; align-items:center; gap:8px;">
+            <input type="checkbox" id="pauseCheck" onchange="togglePause()" style="width:16px; height:16px; accent-color:var(--acc)">
+            <label for="pauseCheck" style="margin:0; font-size:13px; cursor:pointer">Interruzione / Pausa Lavoro</label>
+        </div>
+
+        <div id="pauseFields" class="pause-section hidden">
+            <label style="color:#e67e22; margin-bottom:5px;">Dettagli Interruzione (Verranno dedotti)</label>
+            <div class="row">
+                <div><label>Inizio Pausa</label><input type="time" id="pauseStart" onchange="calcTime()"></div>
+                <div><label>Fine Pausa</label><input type="time" id="pauseEnd" onchange="calcTime()"></div>
+            </div>
+        </div>
+
+        <div class="time-display" id="totalDuration">Durata: -</div>
+    </div>
+
+    <div style="margin-top:10px"><label>Indirizzo Intervento</label><input id="address" placeholder="Via Roma 1, Milano" /></div>
+    <div style="margin-top:10px"><label>Referente (Opzionale)</label><input id="contact" placeholder="Nome cognome referente in loco" /></div>
+
+    <div class="sep"></div>
+    <h2>2) Dettagli Intervento</h2>
+    <div class="row">
+      <div><label>Oggetto / Area</label><input id="location" placeholder="Es: Tetto condominio, Terreno agricolo..." /></div>
+      <div>
+        <label>Tipo Attività</label>
+        <select id="type">
+          <option value="Ispezione Tecnica">Ispezione Tecnica</option>
+          <option value="Rilievo Visivo">Rilievo Visivo</option>
+          <option value="Ricerca Animale">Ricerca Animale</option>
+          <option value="Verifica Copertura">Verifica Copertura</option>
+          <option value="Fotogrammetria">Fotogrammetria</option>
+          <option value="Altro">Altro</option>
+        </select>
+      </div>
+    </div>
+    
+    <div style="margin-top:12px">
+      <label>Descrizione Attività Svolte (Tecnica e Oggettiva)</label>
+      <textarea id="desc" placeholder="Es: Sorvolo tecnico dell'area indicata, acquisizione immagini RGB per verifica stato avanzamento lavori..."></textarea>
+    </div>
+
+    <div class="sep"></div>
+    <h2>3) Esito e Materiale</h2>
+    <div>
+      <label>Esito Ispezione</label>
+      <select id="outcome">
+        <option value="Nessuna anomalia rilevata">🟢 Nessuna anomalia rilevata</option>
+        <option value="Rilevati elementi degni di nota">🟡 Rilevati elementi degni di nota</option>
+        <option value="Intervento parziale (Vedi note)">🔴 Intervento parziale / Limitato</option>
+      </select>
+    </div>
+    <div style="margin-top:10px">
+      <label>Osservazioni Tecniche (No perizie strutturali)</label>
+      <textarea id="notes" placeholder="Note operative, limitazioni meteo riscontrate, dettagli tecnici..."></textarea>
+    </div>
+
+    <div style="margin-top:12px">
+      <label style="margin-bottom:8px">Materiale Consegnato / Output</label>
+      <div class="row">
+        <div class="pill"><input type="checkbox" id="del_photo"> <label for="del_photo">Foto</label></div>
+        <div class="pill"><input type="checkbox" id="del_video"> <label for="del_video">Video</label></div>
+        <div class="pill"><input type="checkbox" id="del_report"> <label for="del_report">Report PDF</label></div>
+        <div class="pill"><input type="checkbox" id="del_cloud"> <label for="del_cloud">Link Cloud</label></div>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="btns" id="editBtns">
+      <button class="ok" id="saveDraft">Salva Bozza</button>
+      <button class="danger" id="reset">Nuova Scheda</button>
+    </div>
+  </section>
+
+  <aside class="card">
+    <h2>Validazione</h2>
+    
+    <h3>Operatore Mainetti Solution</h3>
+    <div class="row">
+      <div><label>Nome Operatore</label><input id="opName" value="Mainetti Solution" /></div>
+      <div>
+        <label>Modalità</label>
+        <select id="opSigType" onchange="toggleSig('op')">
+          <option value="draw">Disegna</option>
+          <option value="typed">Digita</option>
+        </select>
+      </div>
+    </div>
+    <div class="sigbox" id="opSigDrawBox">
+      <canvas id="opCanvas"></canvas>
+      <button onclick="clearCanvas('opCanvas')" style="padding:4px 10px; font-size:11px;">Pulisci</button>
+    </div>
+    <div class="sigbox hidden" id="opSigTypedBox">
+      <input id="opTyped" placeholder="Scrivi firma..." />
+    </div>
+
+    <div class="sep"></div>
+    <h3>Cliente / Committente</h3>
+    <div class="row">
+      <div><label>Nome Rappresentante</label><input id="clName" placeholder="Chi firma?" /></div>
+      <div>
+        <label>Modalità</label>
+        <select id="clSigType" onchange="toggleSig('cl')">
+          <option value="draw">Disegna</option>
+          <option value="typed">Digita</option>
+        </select>
+      </div>
+    </div>
+    <div class="sigbox" id="clSigDrawBox">
+      <canvas id="clCanvas"></canvas>
+      <button onclick="clearCanvas('clCanvas')" style="padding:4px 10px; font-size:11px;">Pulisci</button>
+    </div>
+    <div class="sigbox hidden" id="clSigTypedBox">
+      <input id="clTyped" placeholder="Firma cliente..." />
+    </div>
+    
+    <div class="sep"></div>
+    <div class="pill">
+      <input type="checkbox" id="privacy" checked disabled />
+      <label for="privacy" style="font-size:11px; color:#888;">Il documento certifica l'avvenuto intervento tecnico come descritto.</label>
+    </div>
+
+    <div class="sep"></div>
+    <div class="btns">
+      <button class="primary" id="finalize" style="width:100%">✅ Conferma e Genera PDF</button>
+      <button id="pdfBtn" disabled style="width:100%">📄 Scarica PDF</button>
+    </div>
+
+    <div class="sep"></div>
+    <h2>Archivio Schede</h2>
+    <div class="btns">
+      <button id="export">Export JSON</button>
+      <input id="importFile" type="file" accept="application/json" style="display:none" />
+      <button id="importBtn">Import JSON</button>
+    </div>
+
+    <div id="history" class="mini" style="margin-top:10px"></div>
+    
+    <div style="margin-top:20px; display:grid; gap:10px;">
+        <button id="exitView" class="danger hidden" style="width:100%">Chiudi Visualizzazione</button>
+        <button id="hardReset" class="danger" style="width:100%; border:1px solid red; color:#ffbaba; font-size:11px">⚠️ SALVA TUTTO & RESETTA (Fix Problemi)</button>
+    </div>
+
+    <div class="power">Powered by <b>Mainetti Solution</b></div>
+  </aside>
+</main>
+
+<div id="printWrap">
+  <h1>SCHEDA INTERVENTO CLIENTE</h1>
+  <div class="sub-h">Documento di riferimento - Mainetti Solution</div>
+  
+  <h3>1. DATI CLIENTE E INTERVENTO</h3>
+  <div class="p-row" id="p_mid_row"><div class="p-label">ID Missione:</div><div class="p-val" id="p_mid"></div></div>
+  <div class="p-row"><div class="p-label">Cliente:</div><div class="p-val" id="p_client"></div></div>
+  <div class="p-row"><div class="p-label">Indirizzo:</div><div class="p-val" id="p_addr"></div></div>
+  <div class="p-row"><div class="p-label">Referente:</div><div class="p-val" id="p_contact"></div></div>
+  <div class="p-row"><div class="p-label">Data:</div><div class="p-val" id="p_date"></div></div>
+  
+  <div class="p-row"><div class="p-label">Orario:</div><div class="p-val" id="p_time_row"></div></div>
+
+  <div class="p-row"><div class="p-label">Oggetto/Area:</div><div class="p-val" id="p_loc"></div></div>
+  <div class="p-row"><div class="p-label">Tipo Attività:</div><div class="p-val" id="p_type"></div></div>
+
+  <h3>2. ATTIVITÀ SVOLTE</h3>
+  <div class="p-box" id="p_desc"></div>
+
+  <h3>3. ESITO E OSSERVAZIONI</h3>
+  <div class="p-row"><div class="p-label">Esito:</div><div class="p-val" id="p_outcome" style="font-weight:bold"></div></div>
+  <div class="p-box" id="p_notes"></div>
+
+  <h3>4. MATERIALE CONSEGNATO</h3>
+  <div class="check-grid" id="p_deliverables"></div>
+
+  <div class="sig-area">
+    <div class="sig-block">
+      <strong>Operatore Mainetti Solution</strong>
+      <div id="p_op_sig_img"></div>
+      <div style="font-size:10px; margin-top:5px" id="p_op_name"></div>
+    </div>
+    <div class="sig-block">
+      <strong>Cliente / Committente</strong>
+      <div id="p_cl_sig_img"></div>
+      <div style="font-size:10px; margin-top:5px" id="p_cl_name"></div>
+    </div>
+  </div>
+
+  <footer>
+    Mainetti Solution - Metodo, tracciabilità e professionalità operativa.<br>
+    Questo documento non sostituisce la checklist aeronautica di sicurezza.
+  </footer>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js'));
+  }
+
+  const STORAGE_KEY = "ms_doc_v1_data";
+  const $ = (id) => document.getElementById(id);
+  const toast = (msg) => {
+    const t = $("toast"); t.textContent = msg; t.classList.add("show");
+    setTimeout(()=>t.classList.remove("show"), 2000);
+  };
+  function nowISO(){ return new Date().toISOString(); }
+  function uid(){ return 'doc_' + Date.now().toString(36); }
+  function loadAll(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch{ return []; } }
+  function saveAll(arr){ localStorage.setItem(STORAGE_KEY, JSON.stringify(arr)); }
+  function fmtDate(iso){ if(!iso || iso.indexOf("-")===-1) return iso; const p=iso.split("-"); return `${p[2]}.${p[1]}.${p[0]}`; }
+
+  // --- PAUSE & TIME CALC LOGIC ---
+  window.togglePause = () => {
+      const isChecked = $("pauseCheck").checked;
+      $("pauseFields").classList.toggle("hidden", !isChecked);
+      calcTime();
+  }
+
+  window.calcTime = () => {
+      const start = $("startTime").value;
+      const end = $("endTime").value;
+      const display = $("totalDuration");
+      
+      if(!start || !end) { display.textContent = "Durata: -"; return; }
+      
+      const d1 = new Date(`2000-01-01T${start}`);
+      const d2 = new Date(`2000-01-01T${end}`);
+      let diff = d2 - d1; // Total ms
+
+      // Check Pause
+      if($("pauseCheck").checked){
+          const pStart = $("pauseStart").value;
+          const pEnd = $("pauseEnd").value;
+          if(pStart && pEnd){
+              const pd1 = new Date(`2000-01-01T${pStart}`);
+              const pd2 = new Date(`2000-01-01T${pEnd}`);
+              const pDiff = pd2 - pd1;
+              if(pDiff > 0) diff -= pDiff; // Subtract Pause
+          }
+      }
+
+      if(diff < 0) { display.textContent = "Errore: Ora fine < Inizio"; return; }
+      
+      const h = Math.floor(diff / 36e5);
+      const m = Math.round((diff % 36e5) / 6e4);
+      display.textContent = `Totale Netto: ${h}h ${m}m`;
+  };
+
+  // --- CANVAS ---
+  const pads = {};
+  function initPad(id){
+    const c = $(id);
+    const ctx = c.getContext("2d");
+    let drawing = false, storedImage = null;
+    function resize(){
+      const r = c.getBoundingClientRect();
+      if(r.width === 0) return;
+      c.width = r.width; c.height = r.height;
+      ctx.lineWidth = 2; ctx.strokeStyle = "#e8edf2";
+      if(storedImage) ctx.drawImage(storedImage, 0, 0, c.width, c.height);
+    }
+    window.addEventListener("resize", resize);
+    function getPos(e){ const r=c.getBoundingClientRect(), t=e.touches?e.touches[0]:e; return { x: t.clientX - r.left, y: t.clientY - r.top }; }
+    c.addEventListener("mousedown", e => { drawing=true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); });
+    c.addEventListener("mousemove", e => { if(drawing){ const p=getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }});
+    window.addEventListener("mouseup", () => drawing=false);
+    c.addEventListener("touchstart", e => { e.preventDefault(); drawing=true; ctx.beginPath(); ctx.moveTo(getPos(e).x, getPos(e).y); }, {passive:false});
+    c.addEventListener("touchmove", e => { if(drawing){ e.preventDefault(); const p=getPos(e); ctx.lineTo(p.x, p.y); ctx.stroke(); }}, {passive:false});
+    pads[id] = { canvas:c, ctx:ctx, resize:resize, setImg:(img)=>{storedImage=img; resize();}, clearImg:()=>{storedImage=null;}, isEmpty:()=>!ctx.getImageData(0,0,c.width,c.height).data.some(x=>x!==0) };
+    setTimeout(resize, 500);
+  }
+  initPad("opCanvas"); initPad("clCanvas");
+
+  window.clearCanvas = (id) => { pads[id].clearImg(); pads[id].ctx.clearRect(0,0,pads[id].canvas.width,pads[id].canvas.height); };
+  window.drawFromUrl = (id, url) => { if(!url)return; const img=new Image(); img.onload=()=>pads[id].setImg(img); img.src=url; };
+  window.toggleSig = (prefix) => {
+    const val = $(prefix+"SigType").value;
+    $(prefix+"SigDrawBox").classList.toggle("hidden", val !== "draw");
+    $(prefix+"SigTypedBox").classList.toggle("hidden", val !== "typed");
+    if(val === "draw" && pads[prefix+"Canvas"]) setTimeout(() => pads[prefix+"Canvas"].resize(), 50);
+  };
+  function getSigData(prefix){
+    const type = $(prefix+"SigType").value;
+    if(type === "draw") return { type:"draw", val: pads[prefix+"Canvas"].canvas.toDataURL(), empty: pads[prefix+"Canvas"].isEmpty() };
+    return { type:"typed", val: $(prefix+"Typed").value, empty: !$(prefix+"Typed").value };
+  }
+
+  // --- LOGIC ---
+  let currentId = null;
+
+  function toggleForm(enable){
+    document.querySelectorAll("input, select, textarea").forEach(el => {
+      if(el.id !== "importFile") el.disabled = !enable;
+    });
+    $("editBtns").classList.toggle("hidden", !enable);
+    $("finalize").classList.toggle("hidden", !enable);
+  }
+
+  function getData(){
+    return {
+      client: { name: $("clientName").value, addr: $("address").value, contact: $("contact").value },
+      job: { 
+          missionId: $("missionId").value, 
+          date: $("date").value, 
+          startTime: $("startTime").value, 
+          endTime: $("endTime").value, 
+          hasPause: $("pauseCheck").checked, // NEW
+          pauseStart: $("pauseStart").value, // NEW
+          pauseEnd: $("pauseEnd").value,     // NEW
+          loc: $("location").value, 
+          type: $("type").value, 
+          desc: $("desc").value 
+      },
+      result: { outcome: $("outcome").value, notes: $("notes").value, deliverables: { photo: $("del_photo").checked, video: $("del_video").checked, report: $("del_report").checked, cloud: $("del_cloud").checked } }
+    };
+  }
+
+  $("saveDraft").onclick = () => {
+    const rec = { id: currentId||uid(), status: "draft", timestamp: nowISO(), data: getData(), sigs: {} };
+    const all = loadAll();
+    const idx = all.findIndex(x=>x.id===rec.id);
+    if(idx>=0) all[idx]=rec; else all.unshift(rec);
+    saveAll(all); currentId=rec.id; renderHistory(); toast("Bozza salvata");
+  };
+
+  $("finalize").onclick = () => {
+    const d = getData();
+    if(!d.client.name || !d.job.date || !d.job.desc) return toast("Mancano dati obbligatori!");
+    const op=getSigData("op"), cl=getSigData("cl");
+    if(op.empty) return toast("Manca firma Operatore");
+    if(cl.empty && !confirm("Salvi senza firma Cliente?")) return;
+    
+    const rec = { id: currentId||uid(), status: "signed", timestamp: nowISO(), data: d, sigs: { op: {name:$("opName").value, ...op}, cl: {name:$("clName").value, ...cl} } };
+    const all = loadAll();
+    const idx = all.findIndex(x=>x.id===rec.id);
+    if(idx>=0) all[idx]=rec; else all.unshift(rec);
+    saveAll(all); currentId=rec.id; renderHistory(); toast("Salvato e Confermato!");
+    loadRec(rec.id); 
+  };
+
+  $("reset").onclick = () => location.reload();
+  $("exitView").onclick = () => location.reload();
+
+  $("hardReset").onclick = () => {
+    if(!confirm("⚠️ ATTENZIONE: Questo cancellerà tutti i dati dall'APP.\n\nVerrà scaricato un backup automatico prima di procedere. Confermi?")) return;
+    const all = loadAll();
+    if(all.length > 0){
+        const blob = new Blob([JSON.stringify(all, null, 2)], {type : 'application/json'});
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `AUTO_BACKUP_DOC_${nowISO().split('T')[0]}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    }
+    localStorage.removeItem(STORAGE_KEY);
+    location.reload();
+  }
+
+  // --- PDF ---
+  function renderSigHTML(s){
+    if(!s || s.empty) return "";
+    if(s.type === "draw") return `<img src="${s.val}" class="sig-img" />`;
+    return `<div style="font-family:serif; font-style:italic; font-size:18px; text-align:center; padding:10px">${s.val}</div>`;
+  }
+
+  $("pdfBtn").onclick = () => {
+    const rec = loadAll().find(x=>x.id===currentId);
+    if(!rec) return;
+    const d = rec.data;
+    $("p_mid").textContent = d.job.missionId || "-";
+    $("p_client").textContent = d.client.name; $("p_addr").textContent = d.client.addr; $("p_contact").textContent = d.client.contact || "-";
+    $("p_date").textContent = fmtDate(d.job.date); 
+    
+    // TIME ROW PDF
+    let timeText = "-";
+    if(d.job.startTime && d.job.endTime){
+       const t1 = new Date(`2000-01-01T${d.job.startTime}`), t2 = new Date(`2000-01-01T${d.job.endTime}`);
+       let diff = t2-t1;
+       
+       let pauseText = "";
+       if(d.job.hasPause && d.job.pauseStart && d.job.pauseEnd){
+            const pt1 = new Date(`2000-01-01T${d.job.pauseStart}`);
+            const pt2 = new Date(`2000-01-01T${d.job.pauseEnd}`);
+            const pDiff = pt2 - pt1;
+            if(pDiff > 0) diff -= pDiff;
+            pauseText = ` (Pausa: ${d.job.pauseStart}-${d.job.pauseEnd})`;
+       }
+       
+       const h = Math.floor(diff/36e5), m = Math.round((diff%36e5)/6e4);
+       timeText = `${d.job.startTime} - ${d.job.endTime}${pauseText} | Tot: ${h}h ${m}m`;
+    }
+    $("p_time_row").textContent = timeText;
+
+    $("p_loc").textContent = d.job.loc; $("p_type").textContent = d.job.type;
+    $("p_desc").textContent = d.job.desc; $("p_outcome").textContent = d.result.outcome; $("p_notes").textContent = d.result.notes || "Nessuna nota aggiuntiva.";
+    const ls = d.result.deliverables;
+    $("p_deliverables").innerHTML = `
+      <div class="check-item"><div class="check-box">${ls.photo?"X":""}</div> Foto</div>
+      <div class="check-item"><div class="check-box">${ls.video?"X":""}</div> Video</div>
+      <div class="check-item"><div class="check-box">${ls.report?"X":""}</div> Report</div>
+      <div class="check-item"><div class="check-box">${ls.cloud?"X":""}</div> Cloud Link</div>
+    `;
+    $("p_op_name").textContent = rec.sigs.op.name; $("p_op_sig_img").innerHTML = renderSigHTML(rec.sigs.op);
+    $("p_cl_name").textContent = rec.sigs.cl.name; $("p_cl_sig_img").innerHTML = renderSigHTML(rec.sigs.cl);
+
+    const el = $("printWrap");
+    html2canvas(el, {scale:2}).then(c => {
+      const img = c.toDataURL("image/png");
+      const pdf = new window.jspdf.jsPDF();
+      const w = pdf.internal.pageSize.getWidth();
+      const h = (c.height * w) / c.width;
+      pdf.addImage(img, 'PNG', 0, 0, w, h);
+      pdf.save(`Scheda_${d.client.name.replace(/\s/g,'_')}.pdf`);
+    });
+  };
+
+  // --- HISTORY & IMPORT (FIXED) ---
+  function renderHistory(){
+    const all = loadAll();
+    all.sort((a,b) => new Date(b.timestamp) - new Date(a.timestamp));
+    $("history").innerHTML = all.map(r => `
+      <div class="hist-item">
+        <div class="hist-info" onclick="loadRec('${r.id}')">
+          <b>${r.data.client.name || "Senza nome"}</b><br>
+          <span style="font-size:11px;color:#888">${fmtDate(r.data.job.date)} - ${r.status.toUpperCase()}</span>
+        </div>
+        <button class="hist-del" onclick="deleteRec('${r.id}', event)">🗑️</button>
+      </div>
+    `).join("");
+  }
+
+  window.loadRec = (id) => {
+    const r = loadAll().find(x=>x.id===id); if(!r) return;
+    currentId = r.id; const d = r.data;
+    
+    $("missionId").value = d.job.missionId||""; $("clientName").value = d.client.name; $("address").value = d.client.addr;
+    $("contact").value = d.client.contact; $("date").value = d.job.date; 
+    $("startTime").value = d.job.startTime || ""; $("endTime").value = d.job.endTime || ""; 
+    
+    // Load Pause Data
+    $("pauseCheck").checked = d.job.hasPause || false;
+    $("pauseStart").value = d.job.pauseStart || "";
+    $("pauseEnd").value = d.job.pauseEnd || "";
+    togglePause(); // Show/Hide fields based on check
+    
+    $("location").value = d.job.loc; $("type").value = d.job.type; $("desc").value = d.job.desc; 
+    $("outcome").value = d.result.outcome; $("notes").value = d.result.notes; 
+    $("del_photo").checked = d.result.deliverables.photo; $("del_video").checked = d.result.deliverables.video; 
+    $("del_report").checked = d.result.deliverables.report; $("del_cloud").checked = d.result.deliverables.cloud;
+
+    const isSigned = r.status === "signed";
+    toggleForm(!isSigned);
+    
+    if(isSigned){
+      $("pdfBtn").disabled = false; $("exitView").classList.remove("hidden");
+      const op = r.sigs.op, cl = r.sigs.cl;
+      if(op.type === "draw") drawFromUrl("opCanvas", op.val); else $("opTyped").value = op.val;
+      if(cl.type === "draw") drawFromUrl("clCanvas", cl.val); else $("clTyped").value = cl.val;
+    } else {
+      $("pdfBtn").disabled = true; $("exitView").classList.add("hidden");
+      clearCanvas("opCanvas"); clearCanvas("clCanvas");
+    }
+    toast("Scheda Caricata");
+  };
+
+  window.deleteRec = (id, e) => {
+    e.stopPropagation(); if(!confirm("Eliminare?")) return;
+    saveAll(loadAll().filter(x=>x.id!==id)); renderHistory();
+  };
+
+  $("export").onclick = () => {
+    const all = loadAll(); if(!all.length) return toast("Nessun dato");
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(all, null, 2)], {type:'application/json'}));
+    a.download = `backup_ms_doc_${nowISO().split('T')[0]}.json`; a.click(); toast("Backup OK");
+  };
+  
+  // ROBUST IMPORT
+  $("importBtn").onclick = () => $("importFile").click();
+  $("importFile").onchange = (e) => {
+    const f = e.target.files[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = (ev) => {
+      try {
+        let imp = JSON.parse(ev.target.result);
+        if (!Array.isArray(imp)) {
+            if (imp.data && Array.isArray(imp.data)) imp = imp.data;
+            else if (imp.logs && Array.isArray(imp.logs)) imp = imp.logs;
+            else if (typeof imp === 'object' && imp !== null) imp = [imp]; 
+            else throw new Error("Formato dati non riconosciuto");
+        }
+        const cur = loadAll();
+        let count = 0;
+        imp.forEach(item => {
+          if(!item.id || !item.data) return; 
+          const idx = cur.findIndex(x => x.id === item.id);
+          if(idx === -1){ cur.push(item); count++; } 
+          else if (item.timestamp > cur[idx].timestamp) { cur[idx] = item; count++; }
+        });
+        saveAll(cur); renderHistory(); toast(`Importati ${count} documenti!`);
+      } catch(err){ console.error(err); toast("Errore file"); }
+    };
+    r.readAsText(f); e.target.value = "";
+  };
+
+  (function init(){ $("date").value = new Date().toISOString().split("T")[0]; renderHistory(); })();
+</script>
+</body>
+</html>
